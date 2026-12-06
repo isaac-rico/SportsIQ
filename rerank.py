@@ -1,5 +1,3 @@
-from sentence_transformers import CrossEncoder
-
 def rerank_candidates(question, hybrid_results, notes, model):
     if not hybrid_results:
         return []
