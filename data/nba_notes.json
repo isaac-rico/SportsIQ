@@ -1,0 +1,26 @@
+[
+    {
+        "id": "nba-turnover",
+        "sport": "basketball",
+        "league": "NBA",
+        "title": "Turnover",
+        "text": "A turnover happens when the offense gives up possession because of a mistake or violation. If a defender intercepts a pass, the passer is charged with a turnover. If a defender steals the ball from a dribbler, the dribbler is charged with a turnover.",
+        "source_type": "original_learning_note"
+    },
+    {
+        "id": "nba-efg",
+        "sport": "basketball",
+        "league": "NBA",
+        "title": "Effective Field Goal Percentage",
+        "text": "A statistic to measure a player's ability to make both 3 point and 2 point shots, with a additional credit to 3 point shots. The formula is: (field goals made + 0.5 × three-pointers made) / field goal attempts. Free throws are excluded.",
+        "source_type": "original_learning_note"
+    },
+    {
+        "id": "nba-shot-clock",
+        "sport": "basketball",
+        "league": "NBA",
+        "title": "Shot Clock",
+        "text": "The NBA shot clock is the countdown that limits how long the offense has to attempt a shot. A team usually starts with 24 seconds when it gains possession. On an inbound pass, the clock starts when a player on the court legally touches the ball. The shooter must release the ball before the clock reaches zero. The shot can hit the rim or go in after the horn.",
+        "source_type": "original_learning_note"
+    }
+]

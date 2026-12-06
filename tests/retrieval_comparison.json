@@ -1,0 +1,275 @@
+{
+  "observation_sources": {
+    "word_overlap": "Local run",
+    "bm25": "Local run, scores rounded to four decimals",
+    "vector": "User-provided terminal screenshot, scores shown to four decimals",
+    "hybrid": "User-provided live terminal screenshot where recorded",
+    "hybrid_rewrite": "User-provided live terminal screenshot where recorded"
+  },
+  "cases": [
+    {
+      "id": "shot-clock-paraphrase",
+      "query": "how long does the offense have to shoot?",
+      "relevant_note_ids": [
+        "nba-shot-clock"
+      ],
+      "observed_rankings": {
+        "word_overlap": [
+          {
+            "note_id": "nba-shot-clock",
+            "score": 5
+          },
+          {
+            "note_id": "nba-turnover",
+            "score": 2
+          },
+          {
+            "note_id": "nba-efg",
+            "score": 2
+          }
+        ],
+        "bm25": [
+          {
+            "note_id": "nba-shot-clock",
+            "score": 1.1356
+          },
+          {
+            "note_id": "nba-efg",
+            "score": 0.3811
+          },
+          {
+            "note_id": "nba-turnover",
+            "score": 0.3044
+          }
+        ],
+        "vector": [
+          {
+            "note_id": "nba-shot-clock",
+            "score": 0.4928
+          },
+          {
+            "note_id": "nba-turnover",
+            "score": 0.3081
+          },
+          {
+            "note_id": "nba-efg",
+            "score": 0.3066
+          }
+        ],
+        "hybrid": null
+      }
+    },
+    {
+      "id": "efg-downtown-paraphrase",
+      "query": "which metric rewards shots from downtown?",
+      "relevant_note_ids": [
+        "nba-efg"
+      ],
+      "observed_rankings": {
+        "word_overlap": [
+          {
+            "note_id": "nba-turnover",
+            "score": 1
+          },
+          {
+            "note_id": "nba-efg",
+            "score": 1
+          }
+        ],
+        "bm25": [
+          {
+            "note_id": "nba-efg",
+            "score": 0.5859
+          },
+          {
+            "note_id": "nba-turnover",
+            "score": 0.4252
+          }
+        ],
+        "vector": [
+          {
+            "note_id": "nba-efg",
+            "score": 0.2926
+          },
+          {
+            "note_id": "nba-shot-clock",
+            "score": 0.2889
+          },
+          {
+            "note_id": "nba-turnover",
+            "score": 0.1471
+          }
+        ],
+        "hybrid": null
+      }
+    },
+    {
+      "id": "unsupported-flat-tire",
+      "query": "how do i change a flat tire?",
+      "relevant_note_ids": [],
+      "observed_rankings": {
+        "word_overlap": [
+          {
+            "note_id": "nba-shot-clock",
+            "score": 2
+          },
+          {
+            "note_id": "nba-turnover",
+            "score": 1
+          },
+          {
+            "note_id": "nba-efg",
+            "score": 1
+          }
+        ],
+        "bm25": [
+          {
+            "note_id": "nba-shot-clock",
+            "score": 0.4274
+          },
+          {
+            "note_id": "nba-turnover",
+            "score": 0.1148
+          },
+          {
+            "note_id": "nba-efg",
+            "score": 0.0921
+          }
+        ],
+        "vector": [
+          {
+            "note_id": "nba-turnover",
+            "score": 0.1036
+          },
+          {
+            "note_id": "nba-shot-clock",
+            "score": 0.0412
+          },
+          {
+            "note_id": "nba-efg",
+            "score": 0.0246
+          }
+        ],
+        "hybrid": null
+      }
+    },
+    {
+      "id": "shot-clock-team-shoot-paraphrase",
+      "query": "how long does a team have to shoot the ball?",
+      "relevant_note_ids": [
+        "nba-shot-clock"
+      ],
+      "observed_rankings": {
+        "word_overlap": null,
+        "bm25": null,
+        "vector": null,
+        "hybrid": [
+          {
+            "note_id": "nba-shot-clock",
+            "score": 0.03278688524590164
+          },
+          {
+            "note_id": "nba-efg",
+            "score": 0.03225806451612903
+          },
+          {
+            "note_id": "nba-turnover",
+            "score": 0.031746031746031744
+          }
+        ],
+        "hybrid_rewrite": [
+          {
+            "note_id": "nba-shot-clock",
+            "score": 0.03278688524590164
+          },
+          {
+            "note_id": "nba-efg",
+            "score": 0.03225806451612903
+          },
+          {
+            "note_id": "nba-turnover",
+            "score": 0.031746031746031744
+          }
+        ]
+      },
+      "search_queries": {
+        "hybrid": "how long does a team have to shoot the ball?",
+        "hybrid_rewrite": "How long does a basketball team have to shoot the ball (shot clock duration)?"
+      },
+      "latency_ms": {
+        "hybrid": null,
+        "hybrid_rewrite": null
+      }
+    },
+    {
+      "id": "turnover-bad-pass-paraphrase",
+      "query": "What goes on the stat sheet for the player who throws the ball away?",
+      "relevant_note_ids": [
+        "nba-turnover"
+      ],
+      "observed_rankings": {
+        "word_overlap": null,
+        "bm25": null,
+        "vector": null,
+        "hybrid": null,
+        "hybrid_rewrite": [
+          {
+            "note_id": "nba-turnover",
+            "score": 0.03278688524590164
+          },
+          {
+            "note_id": "nba-efg",
+            "score": 0.03200204813108039
+          },
+          {
+            "note_id": "nba-shot-clock",
+            "score": 0.03200204813108039
+          }
+        ]
+      },
+      "search_queries": {
+        "hybrid": "What goes on the stat sheet for the player who throws the ball away?",
+        "hybrid_rewrite": "NBA turnover credit for a player who throws the ball away (bad pass turnover)"
+      },
+      "latency_ms": {
+        "hybrid": null,
+        "hybrid_rewrite": null
+      },
+      "reported_baseline_top_note_id": "nba-efg"
+    },
+    {
+      "id": "turnover-bad-pass-wording-variant",
+      "query": "What goes on the stat sheet for a player who throws the ball away?",
+      "relevant_note_ids": [
+        "nba-turnover"
+      ],
+      "observed_rankings": {
+        "word_overlap": null,
+        "bm25": null,
+        "vector": null,
+        "hybrid": [
+          {
+            "note_id": "nba-efg",
+            "score": 0.03252247488101534
+          },
+          {
+            "note_id": "nba-shot-clock",
+            "score": 0.032266458495966696
+          },
+          {
+            "note_id": "nba-turnover",
+            "score": 0.03200204813108039
+          }
+        ],
+        "hybrid_rewrite": null
+      },
+      "search_queries": {
+        "hybrid": "What goes on the stat sheet for a player who throws the ball away?"
+      },
+      "latency_ms": {
+        "hybrid": null,
+        "hybrid_rewrite": null
+      }
+    }
+  ]
+}
