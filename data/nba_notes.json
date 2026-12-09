@@ -22,5 +22,38 @@
         "title": "Shot Clock",
         "text": "The NBA shot clock is the countdown that limits how long the offense has to attempt a shot. A team usually starts with 24 seconds when it gains possession. On an inbound pass, the clock starts when a player on the court legally touches the ball. The shooter must release the ball before the clock reaches zero. The shot can hit the rim or go in after the horn.",
         "source_type": "original_learning_note"
+    },
+    {
+        "id": "basketball-pick-and-roll",
+        "sport": "basketball",
+        "league": "general",
+        "category": "tactics",
+        "title": "Pick-and-roll: what the screener does",
+        "text": "In a pick-and-roll, a teammate sets a ball screen for the dribbler. After the dribbler uses the pick, the screener cuts toward the hoop. That cut is the roll. The ball handler can pass to the rolling teammate if a passing lane opens.",
+        "source_type": "original_learning_note",
+        "reference_url": "https://jr.nba.com/pick-and-roll/",
+        "reference_section": "Pick-and-Roll"
+    },
+    {
+        "id": "basketball-roller-corner-help",
+        "sport": "basketball",
+        "league": "general",
+        "category": "tactics",
+        "title": "Reading corner help after the roll",
+        "text": "After catching a pass on the roll, the screener reads the defender guarding the corner shooter. If that defender leaves the shooter to help stop the roller, a pass out to the corner can create an open shot. If the defender stays home with the shooter, the roller can look to finish at the basket.",
+        "source_type": "original_learning_note",
+        "reference_url": "https://jr.nba.com/basketball-practice-plans/mvp/page/4/",
+        "reference_section": "BIGS: Pick & Roll Reads-Rotation"
+    },
+    {
+        "id": "basketball-ball-handler-under-screen",
+        "sport": "basketball",
+        "league": "general",
+        "category": "tactics",
+        "title": "Ball-handler read: defender goes under the screen",
+        "text": "When the on-ball defender ducks under a ball screen, the defender takes a path on the basket side of the screener. This can leave space for the ball handler to stop and shoot. Another option is to use a second screen and attack again.",
+        "source_type": "original_learning_note",
+        "reference_url": "https://jr.nba.com/basketball-practice-plans/mvp/page/4/",
+        "reference_section": "GUARDS: Pick & Roll Reads-On Ball"
     }
 ]

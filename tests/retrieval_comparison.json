@@ -4,7 +4,8 @@
     "bm25": "Local run, scores rounded to four decimals",
     "vector": "User-provided terminal screenshot, scores shown to four decimals",
     "hybrid": "User-provided live terminal screenshot where recorded",
-    "hybrid_rewrite": "User-provided live terminal screenshot where recorded"
+    "hybrid_rewrite": "User-provided live terminal screenshot where recorded",
+    "hybrid_auto_rewrite": "User-provided live terminal screenshot or transcript"
   },
   "cases": [
     {
@@ -190,15 +191,34 @@
             "note_id": "nba-turnover",
             "score": 0.031746031746031744
           }
+        ],
+        "hybrid_auto_rewrite": [
+          {
+            "note_id": "nba-shot-clock",
+            "score": 0.03278688524590164
+          },
+          {
+            "note_id": "nba-efg",
+            "score": 0.03225806451612903
+          },
+          {
+            "note_id": "nba-turnover",
+            "score": 0.031746031746031744
+          }
         ]
       },
       "search_queries": {
         "hybrid": "how long does a team have to shoot the ball?",
-        "hybrid_rewrite": "How long does a basketball team have to shoot the ball (shot clock duration)?"
+        "hybrid_rewrite": "How long does a basketball team have to shoot the ball (shot clock duration)?",
+        "hybrid_auto_rewrite": "how long does a team have to shoot the ball?"
       },
       "latency_ms": {
         "hybrid": null,
-        "hybrid_rewrite": null
+        "hybrid_rewrite": null,
+        "hybrid_auto_rewrite": null
+      },
+      "rewrite_outcomes": {
+        "hybrid_auto_rewrite": "original_kept_call_unconfirmed"
       }
     },
     {
@@ -269,6 +289,100 @@
       "latency_ms": {
         "hybrid": null,
         "hybrid_rewrite": null
+      }
+    },
+    {
+      "id": "shot-clock-exact-title",
+      "query": "shot clock",
+      "relevant_note_ids": [
+        "nba-shot-clock"
+      ],
+      "observed_rankings": {
+        "hybrid_auto_rewrite": [
+          {
+            "note_id": "nba-shot-clock",
+            "score": 0.03278688524590164
+          },
+          {
+            "note_id": "nba-turnover",
+            "score": 0.016129032258064516
+          },
+          {
+            "note_id": "nba-efg",
+            "score": 0.015873015873015872
+          }
+        ]
+      },
+      "search_queries": {
+        "hybrid_auto_rewrite": "shot clock"
+      },
+      "latency_ms": {
+        "hybrid_auto_rewrite": null
+      },
+      "rewrite_outcomes": {
+        "hybrid_auto_rewrite": "skipped_exact_title"
+      }
+    },
+    {
+      "id": "turnover-throws-away-the-ball",
+      "query": "what goes on the stat sheet for the player who throws away the ball?",
+      "relevant_note_ids": [
+        "nba-turnover"
+      ],
+      "observed_rankings": {
+        "hybrid_auto_rewrite": [
+          {
+            "note_id": "nba-turnover",
+            "score": 0.03278688524590164
+          },
+          {
+            "note_id": "nba-shot-clock",
+            "score": 0.03225806451612903
+          },
+          {
+            "note_id": "nba-efg",
+            "score": 0.031746031746031744
+          }
+        ]
+      },
+      "search_queries": {
+        "hybrid_auto_rewrite": "NBA turnover credited to the player who loses possession"
+      },
+      "latency_ms": {
+        "hybrid_auto_rewrite": null
+      },
+      "rewrite_outcomes": {
+        "hybrid_auto_rewrite": "rewritten"
+      }
+    },
+    {
+      "id": "unsupported-nfl-quarterback-throwaway",
+      "query": "In the NFL, what happens when a quarterback throws the ball away?",
+      "relevant_note_ids": [],
+      "observed_rankings": {
+        "hybrid_auto_rewrite": [
+          {
+            "note_id": "nba-turnover",
+            "score": 0.03278688524590164
+          },
+          {
+            "note_id": "nba-efg",
+            "score": 0.03200204813108039
+          },
+          {
+            "note_id": "nba-shot-clock",
+            "score": 0.03200204813108039
+          }
+        ]
+      },
+      "search_queries": {
+        "hybrid_auto_rewrite": "In the NFL, what happens when a quarterback throws the ball away?"
+      },
+      "latency_ms": {
+        "hybrid_auto_rewrite": null
+      },
+      "rewrite_outcomes": {
+        "hybrid_auto_rewrite": "skipped"
       }
     }
   ]
