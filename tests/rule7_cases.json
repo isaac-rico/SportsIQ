@@ -1,0 +1,12 @@
+[
+    {
+        "question": "The shooter releases the ball before the shot clock reaches zero and it hits the rim afterward. Is that a shot clock violation?",
+        "expected": "No violation. Release was timely and the ball subsequently touched the rim.",
+        "citation_id": "nba-shot-clock"
+    },
+    {
+        "question": "The ball is still in the shooter's hand when the shot clock reaches zero and it hits the rim afterward. Is that a shot clock violation?",
+        "expected": "Violation. Later rim contact cannot cure a late release.",
+        "citation_id": "nba-shot-clock"
+    }
+]
