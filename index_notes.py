@@ -27,9 +27,13 @@ def validate(notes):
             date.fromisoformat(note["verified_on"])
 
 
+def point_id(note):
+    return str(uuid5(NAMESPACE_URL, f"sportsiq:{note['id']}"))
+
+
 def index_changed(notes, db, embed):
     validate(notes)
-    entries = {str(uuid5(NAMESPACE_URL, f"sportsiq:{note['id']}")): note for note in notes}
+    entries = {point_id(note): note for note in notes}
     existing = {}
     if entries and db.collection_exists(COLLECTION):
         existing = {point.id: point.payload for point in db.retrieve(COLLECTION, list(entries))}
@@ -45,12 +49,32 @@ def index_changed(notes, db, embed):
     return len(points)
 
 
+def sync_notes(notes, db, embed):
+    """Synchronize a complete snapshot. Partial updates use index_changed."""
+    if not isinstance(notes, list) or not notes:
+        raise ValueError("Expected a nonempty list of approved notes.")
+    changed = index_changed(notes, db, embed)
+    keep = {point_id(note) for note in notes}
+    stale = []
+    offset = None
+    while True:
+        page, offset = db.scroll(
+            COLLECTION, offset=offset, limit=256, with_payload=False, with_vectors=False
+        )
+        stale.extend(point.id for point in page if point.id not in keep)
+        if offset is None:
+            break
+    if stale:
+        db.delete(COLLECTION, points_selector=stale, wait=True)
+    return changed, len(stale)
+
+
 def main():
     client = OpenAI()
     db = QdrantClient(path=DB_PATH)
     try:
-        count = index_changed(open_json(), db, lambda text: embed_text(client, text))
-        print(f"Indexed {count} new or changed notes.")
+        count, removed = sync_notes(open_json(), db, lambda text: embed_text(client, text))
+        print(f"Indexed {count} new or changed notes. Removed {removed} stale records.")
     finally:
         db.close()
 

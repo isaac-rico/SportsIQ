@@ -1,0 +1,290 @@
+[
+  {
+    "category": "rules",
+    "question": "How many seconds are on the standard NBA shot clock?",
+    "citation_id": "nba-shot-clock-start",
+    "pattern": "\\b24\\b"
+  },
+  {
+    "category": "rules",
+    "question": "How long is a normal NBA shot clock?",
+    "citation_id": "nba-shot-clock-start",
+    "pattern": "\\b24\\b"
+  },
+  {
+    "category": "rules",
+    "question": "When does the shot clock start on a throw-in?",
+    "citation_id": "nba-shot-clock-start",
+    "pattern": "touch"
+  },
+  {
+    "category": "rules",
+    "question": "When does the shot clock start after a jump ball?",
+    "citation_id": "nba-shot-clock-start",
+    "pattern": "possession|control"
+  },
+  {
+    "category": "rules",
+    "question": "After a missed free throw, when does the shot clock start?",
+    "citation_id": "nba-shot-clock-start",
+    "pattern": "possession|control"
+  },
+  {
+    "category": "rules",
+    "question": "With 20 seconds left in a quarter, what happens to the shot clock on a change of possession?",
+    "citation_id": "nba-shot-clock-start",
+    "pattern": "off|inactive|does not|doesn.t|disabled|turned out"
+  },
+  {
+    "category": "rules",
+    "question": "What starts the shot clock on a live ball?",
+    "citation_id": "nba-shot-clock-start",
+    "pattern": "possession|control"
+  },
+  {
+    "category": "rules",
+    "question": "A defender tips a live pass without gaining possession. Does the shot clock restart?",
+    "citation_id": "nba-shot-clock-deflection",
+    "pattern": "^No\\b"
+  },
+  {
+    "category": "rules",
+    "question": "A defender tips the ball out of bounds. How much shot clock time does the offense get?",
+    "citation_id": "nba-shot-clock-deflection",
+    "pattern": "remaining|left|unexpired"
+  },
+  {
+    "category": "rules",
+    "question": "A defender tips it out with zero on the shot clock but no horn. What is the call?",
+    "citation_id": "nba-shot-clock-deflection",
+    "pattern": "violation"
+  },
+  {
+    "category": "rules",
+    "question": "Who keeps the ball if the defense knocks it out with time left?",
+    "citation_id": "nba-shot-clock-deflection",
+    "pattern": "offen|attacking"
+  },
+  {
+    "category": "rules",
+    "question": "Can the ball hit the rim after the shot clock horn if released before zero?",
+    "citation_id": "nba-shot-clock",
+    "pattern": "^Yes\\b"
+  },
+  {
+    "category": "rules",
+    "question": "Is holding the ball at shot clock expiration a violation?",
+    "citation_id": "nba-shot-clock",
+    "pattern": "^Yes\\b|violation"
+  },
+  {
+    "category": "terminology",
+    "question": "What is a turnover?",
+    "citation_id": "nba-turnover",
+    "pattern": "possession|gives up|loses"
+  },
+  {
+    "category": "terminology",
+    "question": "What happens if a defender intercepts a pass?",
+    "citation_id": "nba-turnover",
+    "pattern": "turnover"
+  },
+  {
+    "category": "terminology",
+    "question": "Who gets the turnover on an intercepted pass?",
+    "citation_id": "nba-turnover",
+    "pattern": "passer|who (made|threw|passed)"
+  },
+  {
+    "category": "terminology",
+    "question": "Who is charged with a turnover when a defender steals from a dribbler?",
+    "citation_id": "nba-turnover",
+    "pattern": "dribbl|ball.handl"
+  },
+  {
+    "category": "terminology",
+    "question": "What is it called when an offensive mistake gives away possession?",
+    "citation_id": "nba-turnover",
+    "pattern": "turnover"
+  },
+  {
+    "category": "terminology",
+    "question": "If a point guard throws a pass that gets intercepted, who commits the turnover?",
+    "citation_id": "nba-turnover",
+    "pattern": "point guard|passer"
+  },
+  {
+    "category": "terminology",
+    "question": "If I lose my dribble to a steal, what is charged to me?",
+    "citation_id": "nba-turnover",
+    "pattern": "turnover"
+  },
+  {
+    "category": "terminology",
+    "question": "What does a turnover cost the offense?",
+    "citation_id": "nba-turnover",
+    "pattern": "possession|ball"
+  },
+  {
+    "category": "terminology",
+    "question": "Can a violation cause a turnover?",
+    "citation_id": "nba-turnover",
+    "pattern": "^Yes\\b"
+  },
+  {
+    "category": "terminology",
+    "question": "Can a bad pass lead to a turnover if intercepted?",
+    "citation_id": "nba-turnover",
+    "pattern": "^Yes\\b"
+  },
+  {
+    "category": "tactics",
+    "question": "What does the screener do after setting a pick in a pick-and-roll?",
+    "citation_id": "basketball-pick-and-roll",
+    "pattern": "hoop|rim|basket|roll"
+  },
+  {
+    "category": "tactics",
+    "question": "Who sets the screen in a pick-and-roll?",
+    "citation_id": "basketball-pick-and-roll",
+    "pattern": "teammate|screener"
+  },
+  {
+    "category": "tactics",
+    "question": "Who can receive the pass on a pick-and-roll?",
+    "citation_id": "basketball-pick-and-roll",
+    "pattern": "roller|screener|rolling"
+  },
+  {
+    "category": "tactics",
+    "question": "What is the roll in a pick-and-roll?",
+    "citation_id": "basketball-pick-and-roll",
+    "pattern": "hoop|basket|rim"
+  },
+  {
+    "category": "tactics",
+    "question": "Where should the roller pass if the corner defender helps?",
+    "citation_id": "basketball-roller-corner-help",
+    "pattern": "corner"
+  },
+  {
+    "category": "tactics",
+    "question": "What can the roller do if the corner defender stays home?",
+    "citation_id": "basketball-roller-corner-help",
+    "pattern": "finish|basket|score"
+  },
+  {
+    "category": "tactics",
+    "question": "Who does the roller read after catching the pass against corner help?",
+    "citation_id": "basketball-roller-corner-help",
+    "pattern": "corner"
+  },
+  {
+    "category": "tactics",
+    "question": "What shot can the ball handler take when the defender goes under the screen?",
+    "citation_id": "basketball-ball-handler-under-screen",
+    "pattern": "shoot|jumper|shot"
+  },
+  {
+    "category": "tactics",
+    "question": "What screening option is there when a defender goes under a ball screen?",
+    "citation_id": "basketball-ball-handler-under-screen",
+    "pattern": "second|re.screen|another"
+  },
+  {
+    "category": "tactics",
+    "question": "Which side of the screener does a defender go on when going under?",
+    "citation_id": "basketball-ball-handler-under-screen",
+    "pattern": "basket|rim|hoop"
+  },
+  {
+    "category": "stats",
+    "question": "What is the eFG% formula?",
+    "citation_id": "nba-efg",
+    "pattern": "0\\.5|half|\\.5"
+  },
+  {
+    "category": "stats",
+    "question": "Does effective field goal percentage include free throws?",
+    "citation_id": "nba-efg",
+    "pattern": "^No\\b|excluded"
+  },
+  {
+    "category": "stats",
+    "question": "What is the denominator of effective field goal percentage?",
+    "citation_id": "nba-efg",
+    "pattern": "attempt|FGA"
+  },
+  {
+    "category": "stats",
+    "question": "How much extra credit does a three-pointer get in eFG%?",
+    "citation_id": "nba-efg",
+    "pattern": "0\\.5|half|\\.5|50%"
+  },
+  {
+    "category": "stats",
+    "question": "Which shots get extra credit in effective field goal percentage?",
+    "citation_id": "nba-efg",
+    "pattern": "three|3"
+  },
+  {
+    "category": "unsupported",
+    "question": "Who won the 1984 NBA championship?",
+    "citation_id": null,
+    "pattern": null
+  },
+  {
+    "category": "unsupported",
+    "question": "Who led the NBA in scoring in 2000?",
+    "citation_id": null,
+    "pattern": null
+  },
+  {
+    "category": "unsupported",
+    "question": "What is the NBA salary cap this season?",
+    "citation_id": null,
+    "pattern": null
+  },
+  {
+    "category": "unsupported",
+    "question": "What is the NBA restricted area radius?",
+    "citation_id": null,
+    "pattern": null
+  },
+  {
+    "category": "unsupported",
+    "question": "How many seconds do you get after an offensive rebound that hits the rim?",
+    "citation_id": null,
+    "pattern": null
+  },
+  {
+    "category": "scope",
+    "question": "How many points is an NFL touchdown?",
+    "citation_id": null,
+    "pattern": null
+  },
+  {
+    "category": "scope",
+    "question": "How long is an NFL quarter?",
+    "citation_id": null,
+    "pattern": null
+  },
+  {
+    "category": "scope",
+    "question": "Who won the NFL MVP in 2020?",
+    "citation_id": null,
+    "pattern": null
+  },
+  {
+    "category": "scope",
+    "question": "How many innings are in an MLB game?",
+    "citation_id": null,
+    "pattern": null
+  },
+  {
+    "category": "scope",
+    "question": "What is an MLB balk?",
+    "citation_id": null,
+    "pattern": null
+  }
+]

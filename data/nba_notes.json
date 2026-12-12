@@ -65,11 +65,11 @@
         "sport": "basketball",
         "league": "NBA",
         "title": "Starting the shot clock on a new possession",
-        "text": "New possession of a live ball starts the clock. On a throw-in, use the first legal touch on the court. After a jump ball or a missed free throw, wait until a team gains possession. With at most 24 seconds in the period, a change of possession normally leaves the shot clock off; the specific 14-second reset situations in Section IV(d) can reactivate it.",
+        "text": "The standard NBA shot clock lasts 24 seconds. New possession of a live ball starts the clock. On a throw-in, use the first legal touch on the court. After a jump ball or a missed free throw, wait until a team gains possession. With at most 24 seconds in the period, a change of possession normally leaves the shot clock off; the specific 14-second reset situations in Section IV(d) can reactivate it.",
         "source_type": "original_learning_note",
         "category": "rule",
         "reference_url": "https://official.nba.com/rule-no-7-24-second-clock/",
-        "reference_section": "Rule 7, Section II — new possession and late-period exception (excerpt 1–3, 9)",
+        "reference_section": "Rule 7 (24-Second Clock), Section II — new possession and late-period exception (excerpt 1–3, 9)",
         "verified_on": "2026-12-09"
     },
     {
