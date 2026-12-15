@@ -1,0 +1,4 @@
+bm25s==0.3.17
+openai==3.66.0
+pydantic==2.14.4
+qdrant-client==1.20.0

@@ -39,20 +39,29 @@ def main():
     client = OpenAI()
     db = QdrantClient(path=DB_PATH)
 
+    top_ids = set()
+
     def retrieve(question):
         ranking, _ = retrieve_ranked_notes(question, notes, index, db, client)
+        top_ids.update(note_id for note_id, _ in ranking[:3])
         return ranking
 
     cases = load_cases()
     failures = 0
     durations = []
+    words = []
+    hits = []
     try:
         for case in cases:
+            top_ids.clear()
             start = perf_counter()
             result = rag.answer_question(case["question"], retrieve, notes, client)
             elapsed = perf_counter() - start
             if result.status == "answered":
                 durations.append(elapsed)
+                words.append(len(result.answer.split()))
+            if case["citation_id"]:
+                hits.append(case["citation_id"] in top_ids)
             passed = matches(case, result)
             if not passed:
                 failures += 1
@@ -61,7 +70,11 @@ def main():
     finally:
         db.close()
     print(f"{len(cases) - failures}/{len(cases)} passed")
+    if hits:
+        print(f"Expected note in top three: {sum(hits)}/{len(hits)}")
     if durations:
+        print(f"Median answer length: {median(words):g} words")
+        print(f"Answers within 40 words: {sum(w <= 40 for w in words)}/{len(words)}")
         print(f"Median answered question: {median(durations):.2f}s")
     return int(failures > 0)
 

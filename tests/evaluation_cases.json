@@ -252,10 +252,10 @@
     "pattern": null
   },
   {
-    "category": "unsupported",
+    "category": "rules",
     "question": "How many seconds do you get after an offensive rebound that hits the rim?",
-    "citation_id": null,
-    "pattern": null
+    "citation_id": "nba-rebound-reset",
+    "pattern": "\\b14\\b"
   },
   {
     "category": "scope",
@@ -286,5 +286,77 @@
     "question": "What is an MLB balk?",
     "citation_id": null,
     "pattern": null
+  },
+  {
+    "category": "rules",
+    "citation_id": "nba-defensive-rebound",
+    "question": "With two minutes left, what shot clock does a defensive rebound give you?",
+    "pattern": "\\b24\\b"
+  },
+  {
+    "category": "rules",
+    "citation_id": "nba-rebound-reset",
+    "question": "The offense rebounds a missed live free throw. What is the shot clock reset?",
+    "pattern": "\\b14\\b"
+  },
+  {
+    "category": "rules",
+    "citation_id": "nba-throw-in",
+    "question": "How long does the inbounder have to release a throw-in?",
+    "pattern": "\\b(5|five)\\b"
+  },
+  {
+    "category": "rules",
+    "citation_id": "nba-boundary",
+    "question": "Is a player touching the sideline out of bounds?",
+    "pattern": "^Yes\\b"
+  },
+  {
+    "category": "rules",
+    "citation_id": "nba-free-throw-time",
+    "question": "How long does the shooter have to attempt a free throw?",
+    "pattern": "\\b(10|ten)\\b"
+  },
+  {
+    "category": "rules",
+    "citation_id": "nba-kick",
+    "question": "Is accidental basketball contact with a foot a kicked ball violation?",
+    "pattern": "^No\\b"
+  },
+  {
+    "category": "rules",
+    "citation_id": "nba-kick",
+    "question": "Is intentionally kicking the ball a violation?",
+    "pattern": "^Yes\\b|^[^.!?]*intentional(?:ly)?\\b[^.!?]*\\bis a (?:kicked.ball )?violation\\b"
+  },
+  {
+    "category": "rules",
+    "citation_id": "nba-shooting-foul",
+    "question": "How many free throws for an ordinary shooting foul on a missed three-pointer?",
+    "pattern": "\\b(three|3) free throws"
+  },
+  {
+    "category": "rules",
+    "citation_id": "nba-shooting-foul",
+    "question": "How many extra free throws for an ordinary shooting foul on a made three-pointer?",
+    "pattern": "\\b(one|1) (additional |extra |more )?free throw"
+  },
+  {
+    "category": "rules",
+    "question": "Which foot is the pivot foot when pivoting with the ball?",
+    "citation_id": "nba-4-viii-pivot-foot-movement",
+    "pattern": "floor|ground|stationary|planted"
+  },
+  {
+    "category": "rules",
+    "question": "When starting a dribble after a pivot, when must I release the ball?",
+    "citation_id": "nba-4-viii-dribble-before-pivot-lift",
+    "pattern": "before (?:you |the |your )?(?:lift|rais|pivot)"
+  },
+  {
+    "category": "rules",
+    "question": "After lifting my pivot foot, what must I do before it returns to the floor?",
+    "citation_id": "nba-4-viii-release-before-pivot-returns",
+    "pattern": "pass.*(?:shot|shoot|field goal)"
   }
 ]

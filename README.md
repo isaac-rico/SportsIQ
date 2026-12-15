@@ -1,33 +1,127 @@
 # SportsIQ
 
-my wip RAG app for sports terminology + methodology
+SportsIQ is a command-line basketball assistant. Ask about an NBA rule, a pick-and-roll read, or a shooting statistic. It searches reviewed learning notes, generates a short answer, and checks the claims against the notes it cites.
 
-### Rule notes
+**Example** · With two minutes left, what happens to the shot clock after a missed shot hits the rim?
 
-Keep approved, independently worded explanations in `data/nba_notes.json`.
-Keep each decision and its exception together. Retain the note ID on revisions.
-Use `category` = `rule`, `source_type` = `original_learning_note`, the official
-`reference_url` and `reference_section`, and the ISO date of the actual
-source check in `verified_on`. Record the edition if the provision identifies one.
-Store verbatim material only after confirming permission for the intended use.
-Run `python index_notes.py` after review to index new and changed notes.
+| Who rebounds? | Ruling | Supporting note |
+| --- | --- | --- |
+| Offense | Reset to 14 seconds | `nba-rebound-reset` · Rule 7, IV(d)(1) |
+| Defense | New possession with 24 seconds | `nba-defensive-rebound` · Rule 7, IV(c)(1) |
 
-### Index synchronization and regression checks
+The distinction matters. With 24 seconds or less left in the period, a change of possession normally leaves the shot clock off.
 
-Run commands from the repository root. The indexer treats the nonempty JSON
-file as the full approved collection. It removes stale points after successful
-updates. For partial imports use `index_changed()`, which only upserts.
+Coverage includes selected 2025–26 provisions from Rules 4, 7, 8, 9, 10 and 12, plus basketball tactics, turnovers and effective field goal percentage. The assistant can abstain when evidence is missing. It has no live scores or historical results feed.
 
-- `python -m unittest discover -s tests -v` runs offline checks with mock
-  model responses and an isolated in-memory index.
-- After changing notes, run `python index_notes.py` before the live evaluation.
-- `python evaluate.py` runs the paired Rule 7 cases and the other evaluation
-  cases against the local index and OpenAI. It uses paid API calls, prints
-  answers and citations, and exits with a nonzero status on failures.
-  Check failures for alternate phrasing because the scorer uses answer
-  patterns, expected citation IDs, and abstention status.
+## Quick start
 
-Run these tests explicitly after code or content changes. Normal questions
-and indexing skip the suites. Each proposed answer with valid citation IDs
-gets one additional model call to check support against the cited notes.
-Unsupported answers trigger abstention. An incomplete review raises an error.
+Use Python 3.12 and run commands from the repository root. The default configuration uses OpenAI's `text-embedding-3-small` and `gpt-6-luna`. Configure `OPENAI_API_KEY` in your shell or cloud secrets with access to both models. Indexing, answering, drafting and live evaluation can incur API charges.
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python index_notes.py
+python rag.py --interactive
+```
+
+Try “When starting a dribble after a pivot, when must I release the ball?” Expect a release before lifting the pivot foot, with a Rule 4 reference.
+
+Press Enter on an empty line to exit. Use `python rag.py` for one question. Interactive mode reuses the OpenAI client, BM25 index and local Qdrant connection. Each question stands alone. Exit before reindexing or running another command that opens the same database, then restart to load changes.
+
+For an offline introduction, run `python bm25_search.py` and enter `pivot foot` to inspect keyword matches.
+
+## How an answer is built
+
+SportsIQ uses retrieval-augmented generation (RAG). The application selects relevant evidence at question time and sends it to the model with the question.
+
+```mermaid
+flowchart TD
+    PDF[Rulebook PDF] --> Draft[Draft and review decisions]
+    Draft --> Notes[Approved JSON notes]
+    Notes --> BM[BM25 keyword index]
+    Notes --> Sync[Embed new and revised notes]
+    Sync --> DB[(Local Qdrant)]
+    Q[Question] --> BM
+    Q --> Embed[Embed question]
+    Embed --> DB
+    DB --> Fusion[Reciprocal rank fusion]
+    BM --> Fusion
+    Fusion --> Evidence[Up to three notes]
+    Evidence --> Answer[Model drafts answer]
+    Answer --> Check{Valid IDs and supported claims?}
+    Check -->|Yes| Show[Answer with sources]
+    Check -->|No| Stop[Abstain]
+```
+
+BM25 ranks words and phrases. Vector search finds similar meanings by cosine similarity. Reciprocal rank fusion combines positions in both lists. SportsIQ checks cited IDs against the retrieved evidence, then makes one additional model call to assess support for a proposed answer. That review can make mistakes. Missing evidence leads to an abstention, while an incomplete review raises an operational error.
+
+To inspect rankings run `python hybrid_search.py`. Try `--auto-rewrite` to retry when searches disagree or lack results, or `--rewrite` to rewrite first. The optional `--rerank` experiment requires `pip install sentence-transformers` and downloads a cross-encoder. The answer CLI uses the default single retrieval pass.
+
+## Add knowledge from a rulebook
+
+The included notes are ready to index. PDF import is optional. Install Poppler for `pdftotext` (e.g. `brew install poppler` on macOS or `sudo apt install poppler-utils` on Ubuntu). Use a text-based NBA playing rules PDF with the 2025–26 layout.
+
+```sh
+# List section IDs locally. Replace this path with your copy.
+PDF="/path/to/Official-2025-26-NBA-Playing-Rules.pdf"
+python rulebook.py "$PDF"
+
+# Draft a selected section into a new file outside the repository.
+python rulebook.py "$PDF" 4:VII --output ../held-ball-review.json
+```
+
+1. Select one or more section IDs. Rule 12 uses separate IDs such as `12A:I` and `12B:I`. Listing is local. Drafting sends each selected section to OpenAI for summarization and a second source check.
+2. Compare drafts with the [official rulebook](https://official.nba.com/rulebook/). Check each trigger, ruling, exception and cross-reference. Keep one independently worded decision per note. Confirm permission before storing verbatim material.
+3. Merge approved entries into [data/nba_notes.json](data/nba_notes.json). Preserve existing IDs when revising. Check the edition, section, URL and verification date. Generated IDs can vary between runs. Resolve overlap with existing notes before importing.
+4. Add paired questions to [tests/evaluation_cases.json](tests/evaluation_cases.json). Include the expected citation ID and answer pattern. Use a null citation and pattern for a question that should trigger abstention.
+5. Run the checks below. Review the JSON diff before synchronization.
+
+**Synchronization treats the nonempty JSON file as the entire approved collection.** Stable IDs associate notes with Qdrant records. New and changed records are embedded, unchanged records are skipped, then obsolete records are removed. For partial updates use `index_changed()` in Python. Keep the full source file current for the next sync.
+
+## Test a change
+
+```sh
+python -m unittest discover -s tests -v
+python index_notes.py
+python evaluate.py
+```
+
+The first command runs offline tests with mock responses and an isolated database. The indexer updates the local collection. Live evaluation runs separately, prints answers and citations, and returns a nonzero status on failure. Ordinary questions skip both test suites.
+
+| Signal | How to interpret it |
+| --- | --- |
+| Expected note in top three | A miss suggests checking note wording, synchronization or search ranking. |
+| Failed answer with the expected note present | Inspect the ruling, citation, abstention and possible wording mismatch with the regex. |
+| Median words and share within 40 words | Descriptive measures for answered questions. Longer answers can be appropriate for exceptions. |
+| Median response time | Time for answered questions with a shared index. Model and network latency vary. |
+
+## Repository map
+
+```text
+SportsIQ/
+├── README.md
+├── requirements.txt             Core Python dependencies
+├── data/
+│   └── nba_notes.json           Approved learning notes
+├── rulebook.py                  PDF section catalog, drafts and source review
+├── index_notes.py               Validation and incremental Qdrant sync
+├── embeddings.py                OpenAI text embeddings
+├── search.py                    Shared JSON loader and word-overlap baseline
+├── bm25_search.py               Keyword retrieval
+├── vector_search.py             Semantic retrieval
+├── hybrid_search.py             Rank fusion and search diagnostics
+├── query_rewriting.py           Optional query rewrite
+├── rerank.py                    Optional candidate rescoring
+├── rag.py                       Answer CLI and citation checks
+├── evaluate.py                  Live regression and retrieval metrics
+└── tests/
+    ├── test_search.py           Baseline search tests
+    ├── test_regression.py       Answer and synchronization checks
+    ├── test_batch6.py           PDF parsing and session reuse checks
+    ├── evaluation_cases.json    Live prompts and expected results
+    ├── rule7_cases.json         Paired shot-clock rulings
+    └── retrieval_comparison.json  Earlier search observations
+```
+
+Qdrant creates `.qdrant/` locally. If the collection is missing, run `python index_notes.py`. If storage is locked, close the other SportsIQ process using it.
