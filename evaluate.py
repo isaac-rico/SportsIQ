@@ -55,7 +55,7 @@ def main():
         for case in cases:
             top_ids.clear()
             start = perf_counter()
-            result = rag.answer_question(case["question"], retrieve, notes, client)
+            result, reason = rag.answer_with_reason(case["question"], retrieve, notes, client)
             elapsed = perf_counter() - start
             if result.status == "answered":
                 durations.append(elapsed)
@@ -67,6 +67,10 @@ def main():
                 failures += 1
             print("PASS" if passed else "FAIL", f"{elapsed:.2f}s", case["question"])
             print(result.answer, result.citation_ids, flush=True)
+            if not passed:
+                if case["citation_id"] and case["citation_id"] not in top_ids:
+                    print("Expected note missing from retrieval")
+                print("Outcome:", reason or "answer or citation mismatch", "Retrieved:", sorted(top_ids))
     finally:
         db.close()
     print(f"{len(cases) - failures}/{len(cases)} passed")

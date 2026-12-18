@@ -1,6 +1,6 @@
 # SportsIQ
 
-SportsIQ is a command-line basketball assistant. Ask about an NBA rule, a pick-and-roll read, or a shooting statistic. It searches reviewed learning notes, generates a short answer, and checks the claims against the notes it cites.
+SportsIQ is a basketball assistant with a command-line interface and a local FastAPI backend. Ask about an NBA rule, a pick-and-roll read, or a shooting statistic. It searches reviewed learning notes, generates a short answer, and checks the claims against the notes it cites.
 
 **Example** · With two minutes left, what happens to the shot clock after a missed shot hits the rim?
 
@@ -30,6 +30,30 @@ Try “When starting a dribble after a pivot, when must I release the ball?” E
 Press Enter on an empty line to exit. Use `python rag.py` for one question. Interactive mode reuses the OpenAI client, BM25 index and local Qdrant connection. Each question stands alone. Exit before reindexing or running another command that opens the same database, then restart to load changes.
 
 For an offline introduction, run `python bm25_search.py` and enter `pivot foot` to inspect keyword matches.
+
+## Run the HTTP API
+
+After indexing, exit the CLI and start one local worker from the project root.
+
+```sh
+python -m uvicorn api:app --host 127.0.0.1 --port 8765
+```
+
+Open [interactive API docs](http://127.0.0.1:8765/docs) or try these requests from a second terminal.
+
+```sh
+curl http://127.0.0.1:8765/health
+curl -X POST http://127.0.0.1:8765/ask -H 'Content-Type: application/json' -d '{"question":"How long is the standard NBA shot clock?"}'
+```
+
+| Route | Behavior |
+| --- | --- |
+| `GET /health` | Reports readiness and the number of loaded notes. This local check makes no model calls. |
+| `POST /ask` | Accepts one trimmed question of 1–2,000 characters. Returns a status, answer, citation IDs, source details and a diagnostic reason. |
+
+An answer has `status: answered` and a null reason. An abstention also returns HTTP 200 and includes a reason such as `out_of_scope`, `no_evidence`, `model_abstained`, `invalid_answer`, `invalid_citation` or `unsupported_claim`. Clients should use the status and reason fields rather than parsing the answer text. Invalid inputs return 422. Model service failures and incomplete reviews return 503.
+
+The API verifies the collection against the approved notes at startup. Concurrent requests share one read-only Qdrant client, a BM25 index and an OpenAI client. Stop the server before indexing, evaluating or opening the same local store from another process. Restart after syncing edits. Multiple worker processes require a separate database service. Keep this unauthenticated development API on localhost. Questions can incur API charges.
 
 ## How an answer is built
 
@@ -87,6 +111,8 @@ python index_notes.py
 python evaluate.py
 ```
 
+For failed cases, the evaluator lists retrieved IDs, flags missing expected evidence and reports the answer outcome.
+
 The first command runs offline tests with mock responses and an isolated database. The indexer updates the local collection. Live evaluation runs separately, prints answers and citations, and returns a nonzero status on failure. Ordinary questions skip both test suites.
 
 | Signal | How to interpret it |
@@ -113,11 +139,13 @@ SportsIQ/
 ├── hybrid_search.py             Rank fusion and search diagnostics
 ├── query_rewriting.py           Optional query rewrite
 ├── rerank.py                    Optional candidate rescoring
+├── api.py                      HTTP endpoints and shared resource lifecycle
 ├── rag.py                       Answer CLI and citation checks
 ├── evaluate.py                  Live regression and retrieval metrics
 └── tests/
     ├── test_search.py           Baseline search tests
     ├── test_regression.py       Answer and synchronization checks
+    ├── test_api.py              Request validation, concurrency and startup checks
     ├── test_batch6.py           PDF parsing and session reuse checks
     ├── evaluation_cases.json    Live prompts and expected results
     ├── rule7_cases.json         Paired shot-clock rulings

@@ -50,12 +50,18 @@ def citations_support_answer(question, result, evidence, client):
 
 
 def answer_question(question, retrieve, notes, client):
+    result, _ = answer_with_reason(question, retrieve, notes, client)
+    return result
+
+
+def answer_with_reason(question, retrieve, notes, client):
+    """Keep diagnostic reasons separate from the model-generated response."""
     if OUT_OF_SCOPE.search(question):
         return GroundedAnswer(
             status="abstained",
             answer="SportsIQ currently covers NBA topics. NFL and MLB coverage is planned.",
             citation_ids=[],
-        )
+        ), "out_of_scope"
 
     ranked = retrieve(question)
     notes_by_id = {note["id"]: note for note in notes}
@@ -70,7 +76,7 @@ def answer_question(question, retrieve, notes, client):
         citation_ids=[],
     )
     if not evidence:
-        return fallback
+        return fallback, "no_evidence"
 
     response = client.responses.parse(
         model=ANSWER_MODEL,
@@ -94,17 +100,17 @@ def answer_question(question, retrieve, notes, client):
 
     result = response.output_parsed
     if result is None or result.status == "abstained":
-        return fallback
+        return fallback, "model_abstained"
 
     valid_ids = {note["id"] for note in evidence}
     if not result.answer.strip() or not result.citation_ids:
-        return fallback
+        return fallback, "invalid_answer"
     if not set(result.citation_ids).issubset(valid_ids):
-        return fallback
+        return fallback, "invalid_citation"
 
     if not citations_support_answer(question, result, evidence, client):
-        return fallback
-    return result
+        return fallback, "unsupported_claim"
+    return result, None
 
 
 def main():
