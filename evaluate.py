@@ -7,12 +7,11 @@ from statistics import median
 from time import perf_counter
 
 from openai import OpenAI
-from qdrant_client import QdrantClient
+from database import open_database
 
 import rag
 from bm25_search import build_index
 from hybrid_search import retrieve_ranked_notes
-from index_notes import DB_PATH
 from search import open_json
 
 
@@ -37,7 +36,7 @@ def main():
     notes = open_json()
     index = build_index(notes)
     client = OpenAI()
-    db = QdrantClient(path=DB_PATH)
+    db = open_database()
 
     top_ids = set()
 

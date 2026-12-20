@@ -55,6 +55,31 @@ An answer has `status: answered` and a null reason. An abstention also returns H
 
 The API verifies the collection against the approved notes at startup. Concurrent requests share one read-only Qdrant client, a BM25 index and an OpenAI client. Stop the server before indexing, evaluating or opening the same local store from another process. Restart after syncing edits. Multiple worker processes require a separate database service. Keep this unauthenticated development API on localhost. Questions can incur API charges.
 
+## Optional hosted databases
+
+Select free plans when creating projects and verify limits in the provider dashboards. Set variables in the process environment or cloud secrets. SportsIQ also reads the Git-ignored `.env` in the repository root. Process variables take precedence.
+
+In restricted cloud environments, allow outbound HTTPS to the exact Qdrant cluster hostname, the Supabase project hostname and `api.openai.com`. Bind the Qdrant key only to its cluster hostname. If the proxy blocks port 6333, use `https://<cluster-host>:443` after verifying that endpoint supports the Qdrant REST API.
+
+### Qdrant Cloud
+
+Use a dedicated cluster or reserve the `nba_notes` collection for this checkout. Leave both settings unset for local storage. All search, evaluation, indexing and server commands use the same connection settings.
+
+1. Stop local processes using the index. Set `QDRANT_URL` to the HTTPS cluster endpoint including its port and `QDRANT_API_KEY` to a database key with write access for ingestion.
+2. Run `python index_notes.py --migrate` to copy an existing synchronized local collection. The command preserves IDs and vectors, skips matching records on retries and refuses conflicting data. It makes no embedding requests.
+3. For a fresh start or later changes, `python index_notes.py --sync-cloud` treats the entire JSON as authoritative, including deleting absent records. Run one writer at a time. Stop serving during updates and restart workers together to refresh their cached notes and BM25 index.
+4. Use a read-only database key for serving and evaluation. Run `python evaluate.py` and start the API. For local mode, unset both settings and sync the local collection if needed.
+
+### Supabase saved answers
+
+Apply [the SQL migration](supabase/migrations/001_saved_answers.sql) once in a Supabase project with the Data API enabled. Set `SUPABASE_URL` to its HTTPS project URL and `SUPABASE_PUBLISHABLE_KEY` to the publishable key. Keep service-role credentials out of this integration.
+
+Send a Supabase Auth user access token in `Authorization: Bearer <token>`. The database enforces ownership through row-level security. Sign-in occurs outside SportsIQ. Saving is explicit and independent of `/ask`. Bookmarks are user-supplied records and never enter the retrieval corpus.
+
+- `POST /saved` stores a JSON object with `question`, `answer` and `citation_ids`.
+- `GET /saved` lists the latest 50 bookmarks for the signed-in user.
+- `DELETE /saved/{id}` removes a bookmark owned by the signed-in user.
+
 ## How an answer is built
 
 SportsIQ uses retrieval-augmented generation (RAG). The application selects relevant evidence at question time and sends it to the model with the question.
@@ -139,12 +164,16 @@ SportsIQ/
 ├── hybrid_search.py             Rank fusion and search diagnostics
 ├── query_rewriting.py           Optional query rewrite
 ├── rerank.py                    Optional candidate rescoring
+├── database.py                 Local and cloud Qdrant configuration
+├── saved_answers.py            Supabase bookmark routes
+├── supabase/migrations/        Database schema and row-level policies
 ├── api.py                      HTTP endpoints and shared resource lifecycle
 ├── rag.py                       Answer CLI and citation checks
 ├── evaluate.py                  Live regression and retrieval metrics
 └── tests/
     ├── test_search.py           Baseline search tests
     ├── test_regression.py       Answer and synchronization checks
+    ├── test_cloud.py           Migration and bookmark tests
     ├── test_api.py              Request validation, concurrency and startup checks
     ├── test_batch6.py           PDF parsing and session reuse checks
     ├── evaluation_cases.json    Live prompts and expected results

@@ -1,8 +1,8 @@
 from openai import OpenAI
-from qdrant_client import QdrantClient
+from database import open_database
 
 from embeddings import embed_text
-from index_notes import COLLECTION, DB_PATH
+from index_notes import COLLECTION
 
 def search_vector(query, db, openai_client):
     query_vector = embed_text(openai_client, query)
@@ -28,7 +28,7 @@ def main():
         print("Enter a question first.")
         return
 
-    db = QdrantClient(path=DB_PATH)
+    db = open_database()
     try:
         if not db.collection_exists(COLLECTION):
             print("Run python index_notes.py first.")

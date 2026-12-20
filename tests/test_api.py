@@ -19,7 +19,7 @@ class ApiTests(unittest.TestCase):
         notes = open_json()
         db = QdrantClient(":memory:")
         sync_notes(notes, db, lambda text: [1., 0.])
-        self.enterContext(patch("api.QdrantClient", return_value=db))
+        self.enterContext(patch("api.open_database", return_value=db))
         client = self.enterContext(patch("api.OpenAI")).return_value.__enter__.return_value
         client.embeddings.create.return_value.data = [SimpleNamespace(embedding=[1., 0.])]
         self.parse = client.responses.parse

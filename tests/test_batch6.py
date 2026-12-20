@@ -42,7 +42,7 @@ class RulebookTests(unittest.TestCase):
 class SessionTests(unittest.TestCase):
     @patch("rag.print_answer")
     @patch("rag.OpenAI")
-    @patch("rag.QdrantClient")
+    @patch("rag.open_database")
     @patch("rag.build_index")
     @patch("rag.retrieve_ranked_notes", return_value=([], {}))
     def test_reuse_and_close(self, retrieve, build, db, client, display):

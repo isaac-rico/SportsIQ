@@ -1,11 +1,11 @@
 from openai import OpenAI
-from qdrant_client import QdrantClient
+from database import open_database
 
 
 from bm25_search import search_bm25, build_index
 from vector_search import search_vector
 from search import open_json
-from index_notes import COLLECTION, DB_PATH
+from index_notes import COLLECTION
 import argparse
 from query_rewriting import rewrite_query
 from rerank import rerank_candidates
@@ -105,7 +105,7 @@ def main():
         rewrite_mode = "auto"
 
     reranker = None
-    db = QdrantClient(path=DB_PATH)
+    db = open_database()
     try:
         if not db.collection_exists(COLLECTION):
             print("Run python index_notes.py first.")

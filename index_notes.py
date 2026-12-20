@@ -1,3 +1,6 @@
+import argparse
+import math
+from contextlib import closing
 from datetime import date
 from uuid import NAMESPACE_URL, uuid5
 
@@ -5,11 +8,11 @@ from openai import OpenAI
 from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, PointStruct, VectorParams
 
+from database import DB_PATH, cloud_settings, open_database
 from embeddings import embed_text
 from search import open_json
 
 COLLECTION = "nba_notes"
-DB_PATH = ".qdrant"
 
 
 def validate(notes):
@@ -69,14 +72,75 @@ def sync_notes(notes, db, embed):
     return changed, len(stale)
 
 
+def check_index(db, notes):
+    error = "Run python index_notes.py before starting the API."
+    if not notes or not db.collection_exists(COLLECTION):
+        raise RuntimeError(error)
+    expected = {point_id(note): note for note in notes}
+    if db.count(COLLECTION, exact=True).count != len(expected):
+        raise RuntimeError(error)
+    records = db.retrieve(COLLECTION, list(expected), with_payload=True, with_vectors=False)
+    if {record.id: record.payload for record in records} != expected:
+        raise RuntimeError(error)
+
+
+def same_direction(first, second):
+    # Qdrant normalizes cosine vectors on upload, including on a migration retry.
+    a, b = math.hypot(*first), math.hypot(*second)
+    if not a or not b or len(first) != len(second):
+        return False
+    return all(abs(x / a - y / b) < 1e-6 for x, y in zip(first, second))
+
+
+def copy_index(source, destination, notes):
+    """Copy a validated snapshot, refusing to overwrite conflicting remote records."""
+    validate(notes)
+    check_index(source, notes)
+    ids = [point_id(note) for note in notes]
+    records = source.retrieve(COLLECTION, ids, with_vectors=True, with_payload=True)
+    params = source.get_collection(COLLECTION).config.params.vectors
+    if not destination.collection_exists(COLLECTION):
+        destination.create_collection(
+            COLLECTION, vectors_config=params
+        )
+    else:
+        remote = destination.get_collection(COLLECTION).config.params.vectors
+        if not isinstance(remote, VectorParams) or (remote.size, remote.distance) != (params.size, params.distance):
+            raise ValueError("Incompatible destination vector configuration.")
+    stored = destination.retrieve(COLLECTION, ids, with_vectors=True, with_payload=True)
+    existing = {record.id: record for record in stored}
+    if destination.count(COLLECTION, exact=True).count != len(existing):
+        raise ValueError("Destination contains unrelated records.")
+    missing = []
+    for record in records:
+        previous = existing.get(record.id)
+        if previous is None:
+            missing.append(PointStruct(id=record.id, vector=record.vector, payload=record.payload))
+        elif previous.payload != record.payload or not same_direction(previous.vector, record.vector):
+            raise ValueError("Destination differs from the local snapshot.")
+    if missing:
+        destination.upsert(COLLECTION, points=missing, wait=True)
+    check_index(destination, notes)
+    return len(missing)
+
+
 def main():
-    client = OpenAI()
-    db = QdrantClient(path=DB_PATH)
-    try:
-        count, removed = sync_notes(open_json(), db, lambda text: embed_text(client, text))
+    parser = argparse.ArgumentParser()
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--migrate", action="store_true", help="Copy local vectors to Qdrant Cloud")
+    mode.add_argument("--sync-cloud", action="store_true", help="Sync the complete cloud collection")
+    args = parser.parse_args()
+    if bool(cloud_settings()) != (args.migrate or args.sync_cloud):
+        parser.error("Cloud writes require Qdrant credentials and --migrate or --sync-cloud.")
+    notes = open_json()
+    with closing(open_database()) as db:
+        if args.migrate:
+            with closing(QdrantClient(path=DB_PATH)) as local:
+                print(f"Copied {copy_index(local, db, notes)} points.")
+            return
+        with OpenAI() as client:
+            count, removed = sync_notes(notes, db, lambda text: embed_text(client, text))
         print(f"Indexed {count} new or changed notes. Removed {removed} stale records.")
-    finally:
-        db.close()
 
 
 if __name__ == "__main__":

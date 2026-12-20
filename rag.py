@@ -6,11 +6,11 @@ from typing import Literal
 
 from openai import OpenAI, OpenAIError
 from pydantic import BaseModel, ValidationError
-from qdrant_client import QdrantClient
+from database import open_database
 
 from bm25_search import build_index
 from hybrid_search import retrieve_ranked_notes
-from index_notes import COLLECTION, DB_PATH
+from index_notes import COLLECTION
 from search import open_json
 
 ANSWER_MODEL = "gpt-6-luna"
@@ -126,7 +126,7 @@ def main():
         def retrieve(query):
             nonlocal db, bm25_index
             if db is None:
-                db = QdrantClient(path=DB_PATH)
+                db = open_database()
                 resources.callback(db.close)
                 bm25_index = build_index(notes)
             if not db.collection_exists(COLLECTION):
